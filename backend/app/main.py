@@ -6,6 +6,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api_registry import router as registry_router
 from app.api_workflows import router as workflows_router
 from app.config import get_settings
 
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(workflows_router)
+    app.include_router(registry_router)
 
     return app
 
