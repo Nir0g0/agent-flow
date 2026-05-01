@@ -1,0 +1,228 @@
+{
+  "servers": [
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "description": "Read, write, and list files on the host. Useful as the input or output stage of a pipeline.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-filesystem:latest",
+      "default_port": 8081,
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "Return the contents of a file at the given path.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}},
+            "required": ["path"]
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "Write the given content to the path, creating the file if needed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"]
+          }
+        },
+        {
+          "name": "list_directory",
+          "description": "List entries in a directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}},
+            "required": ["path"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch",
+      "description": "Issue an HTTP GET against any URL and return the body as text.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-fetch:latest",
+      "default_port": 8082,
+      "tools": [
+        {
+          "name": "fetch",
+          "description": "Fetch the URL and return the response text.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"url": {"type": "string"}, "max_length": {"type": "integer"}},
+            "required": ["url"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "Read issues, pull requests, and repository metadata via the GitHub REST API.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-github:latest",
+      "default_port": 8083,
+      "tools": [
+        {
+          "name": "list_issues",
+          "description": "List issues for a repo, optionally filtered by state.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "owner": {"type": "string"},
+              "repo": {"type": "string"},
+              "state": {"type": "string", "enum": ["open", "closed", "all"]}
+            },
+            "required": ["owner", "repo"]
+          }
+        },
+        {
+          "name": "get_pull_request",
+          "description": "Fetch a single pull request with its body and metadata.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "owner": {"type": "string"},
+              "repo": {"type": "string"},
+              "number": {"type": "integer"}
+            },
+            "required": ["owner", "repo", "number"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres",
+      "description": "Read-only SQL queries against a Postgres database.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-postgres:latest",
+      "default_port": 8084,
+      "tools": [
+        {
+          "name": "query",
+          "description": "Run a read-only SQL query and return the rows.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"sql": {"type": "string"}},
+            "required": ["sql"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "description": "Web search via the Brave Search API. Requires a BRAVE_API_KEY on the server.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-brave-search:latest",
+      "default_port": 8085,
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Run a web search, return the top N results.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}, "count": {"type": "integer"}},
+            "required": ["query"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "description": "Current time, timezone conversions, simple date arithmetic.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-time:latest",
+      "default_port": 8086,
+      "tools": [
+        {
+          "name": "get_current_time",
+          "description": "Return the current time in the given timezone (IANA name).",
+          "input_schema": {
+            "type": "object",
+            "properties": {"timezone": {"type": "string"}},
+            "required": ["timezone"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "description": "Run queries against a local SQLite database file.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-sqlite:latest",
+      "default_port": 8087,
+      "tools": [
+        {
+          "name": "query",
+          "description": "Run a read-only SQL query and return rows.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"sql": {"type": "string"}},
+            "required": ["sql"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "description": "Post messages to a Slack channel via the Web API.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-slack:latest",
+      "default_port": 8088,
+      "tools": [
+        {
+          "name": "post_message",
+          "description": "Post a plain-text message to a channel.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"channel": {"type": "string"}, "text": {"type": "string"}},
+            "required": ["channel", "text"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "Persistent knowledge graph the agent can read and write across runs.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-memory:latest",
+      "default_port": 8089,
+      "tools": [
+        {
+          "name": "store",
+          "description": "Add a fact (key, value) to the graph.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"key": {"type": "string"}, "value": {"type": "string"}},
+            "required": ["key", "value"]
+          }
+        },
+        {
+          "name": "recall",
+          "description": "Look up the value stored under a key.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"key": {"type": "string"}},
+            "required": ["key"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sequential-thinking",
+      "name": "Sequential Thinking",
+      "description": "Reasoning helper that produces step-by-step chains of thought from a prompt.",
+      "docker_image": "ghcr.io/modelcontextprotocol/server-sequential-thinking:latest",
+      "default_port": 8090,
+      "tools": [
+        {
+          "name": "think",
+          "description": "Produce a step-by-step reasoning chain over the given input.",
+          "input_schema": {
+            "type": "object",
+            "properties": {"prompt": {"type": "string"}, "max_steps": {"type": "integer"}},
+            "required": ["prompt"]
+          }
+        }
+      ]
+    }
+  ]
+}
