@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import time
 import uuid
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -120,33 +121,69 @@ def _predecessors(workflow: Workflow) -> dict[str, list[str]]:
     return pred
 
 
-async def run_workflow(
+async def stream_workflow(
     workflow: Workflow, client: httpx.AsyncClient
-) -> list[NodeResult]:
-    """Execute every node in topological order. If a node errors, downstream
-    nodes that depend on it are skipped with status 'error' and a
-    'predecessor_failed' message; nodes on independent branches still run."""
+) -> AsyncIterator[dict]:
+    """Run the workflow and yield per-node lifecycle events as dicts.
+
+    Events:
+    - {"event": "node.start", "node_id": str}
+    - {"event": "node.done", "node_id": str, "result": NodeResult-as-dict}
+    - {"event": "run.done"}
+    """
     pred = _predecessors(workflow)
     results: dict[str, NodeResult] = {}
 
     for node in topological_order(workflow):
+        yield {"event": "node.start", "node_id": node.id}
+
         upstream_failed = [
             results[p] for p in pred[node.id] if results.get(p) and results[p].status != "ok"
         ]
         if upstream_failed:
-            results[node.id] = NodeResult(
+            result = NodeResult(
                 node_id=node.id,
                 status="error",
                 output=None,
                 latency_ms=0,
                 error=f"predecessor_failed:{upstream_failed[0].node_id}",
             )
-            continue
+        else:
+            prior_output: Any = None
+            if pred[node.id]:
+                prior_output = results[pred[node.id][0]].output
+            result = await _call_node(client, node, prior_output)
 
-        prior_output: Any = None
-        if pred[node.id]:
-            prior_output = results[pred[node.id][0]].output
+        results[node.id] = result
+        yield {
+            "event": "node.done",
+            "node_id": node.id,
+            "result": {
+                "status": result.status,
+                "output": result.output,
+                "latency_ms": result.latency_ms,
+                "error": result.error,
+            },
+        }
 
-        results[node.id] = await _call_node(client, node, prior_output)
+    yield {"event": "run.done"}
 
-    return [results[n.id] for n in workflow.nodes]
+
+async def run_workflow(
+    workflow: Workflow, client: httpx.AsyncClient
+) -> list[NodeResult]:
+    """Collect all stream_workflow events into a flat list of NodeResults.
+
+    Used by callers that don't need streaming (tests, the export path)."""
+    by_id: dict[str, NodeResult] = {}
+    async for ev in stream_workflow(workflow, client):
+        if ev["event"] == "node.done":
+            r = ev["result"]
+            by_id[ev["node_id"]] = NodeResult(
+                node_id=ev["node_id"],
+                status=r["status"],
+                output=r["output"],
+                latency_ms=r["latency_ms"],
+                error=r["error"],
+            )
+    return [by_id[n.id] for n in workflow.nodes]
