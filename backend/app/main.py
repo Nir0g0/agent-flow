@@ -6,6 +6,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api_export import router as export_router
 from app.api_registry import router as registry_router
 from app.api_run import router as run_router
 from app.api_workflows import router as workflows_router
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     app.include_router(workflows_router)
     app.include_router(registry_router)
     app.include_router(run_router)
+    app.include_router(export_router)
 
     return app
 
