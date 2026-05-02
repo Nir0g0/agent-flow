@@ -1,0 +1,47 @@
+{
+  "id": "github-triage",
+  "name": "GitHub issue triage",
+  "description": "Pull open issues from a repo, reason over them, and post a triage summary to Slack.",
+  "nodes": [
+    {
+      "id": "issues",
+      "type": "mcp_tool",
+      "position": {"x": 80, "y": 80},
+      "data": {
+        "server_id": "github",
+        "upstream_url": "http://github:8083/mcp",
+        "tool_name": "list_issues",
+        "arguments": {"owner": "modelcontextprotocol", "repo": "servers", "state": "open"}
+      }
+    },
+    {
+      "id": "rank",
+      "type": "mcp_tool",
+      "position": {"x": 380, "y": 80},
+      "data": {
+        "server_id": "sequential-thinking",
+        "upstream_url": "http://sequential-thinking:8090/mcp",
+        "tool_name": "think",
+        "arguments": {
+          "prompt": "Group these issues into bug, feature, docs and rank by impact.",
+          "max_steps": 5
+        }
+      }
+    },
+    {
+      "id": "post",
+      "type": "mcp_tool",
+      "position": {"x": 680, "y": 80},
+      "data": {
+        "server_id": "slack",
+        "upstream_url": "http://slack:8088/mcp",
+        "tool_name": "post_message",
+        "arguments": {"channel": "#triage"}
+      }
+    }
+  ],
+  "edges": [
+    {"id": "e1", "source": "issues", "target": "rank"},
+    {"id": "e2", "source": "rank", "target": "post"}
+  ]
+}

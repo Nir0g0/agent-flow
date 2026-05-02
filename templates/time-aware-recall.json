@@ -1,0 +1,30 @@
+{
+  "id": "time-aware-recall",
+  "name": "Time-aware recall",
+  "description": "Get the current time, then recall a fact previously stored under a date-shaped key.",
+  "nodes": [
+    {
+      "id": "now",
+      "type": "mcp_tool",
+      "position": {"x": 80, "y": 80},
+      "data": {
+        "server_id": "time",
+        "upstream_url": "http://time:8086/mcp",
+        "tool_name": "get_current_time",
+        "arguments": {"timezone": "UTC"}
+      }
+    },
+    {
+      "id": "recall",
+      "type": "mcp_tool",
+      "position": {"x": 380, "y": 80},
+      "data": {
+        "server_id": "memory",
+        "upstream_url": "http://memory:8089/mcp",
+        "tool_name": "recall",
+        "arguments": {"key": "today"}
+      }
+    }
+  ],
+  "edges": [{"id": "e1", "source": "now", "target": "recall"}]
+}

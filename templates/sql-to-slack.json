@@ -1,0 +1,44 @@
+{
+  "id": "sql-to-slack",
+  "name": "SQL report to Slack",
+  "description": "Run a Postgres query, summarize the result, post it as a digest to a Slack channel.",
+  "nodes": [
+    {
+      "id": "query",
+      "type": "mcp_tool",
+      "position": {"x": 80, "y": 80},
+      "data": {
+        "server_id": "postgres",
+        "upstream_url": "http://postgres:8084/mcp",
+        "tool_name": "query",
+        "arguments": {"sql": "select status, count(*) from orders group by status"}
+      }
+    },
+    {
+      "id": "narrate",
+      "type": "mcp_tool",
+      "position": {"x": 380, "y": 80},
+      "data": {
+        "server_id": "sequential-thinking",
+        "upstream_url": "http://sequential-thinking:8090/mcp",
+        "tool_name": "think",
+        "arguments": {"prompt": "Turn this query result into a one-paragraph digest.", "max_steps": 4}
+      }
+    },
+    {
+      "id": "post",
+      "type": "mcp_tool",
+      "position": {"x": 680, "y": 80},
+      "data": {
+        "server_id": "slack",
+        "upstream_url": "http://slack:8088/mcp",
+        "tool_name": "post_message",
+        "arguments": {"channel": "#ops"}
+      }
+    }
+  ],
+  "edges": [
+    {"id": "e1", "source": "query", "target": "narrate"},
+    {"id": "e2", "source": "narrate", "target": "post"}
+  ]
+}
