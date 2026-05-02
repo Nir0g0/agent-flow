@@ -1,0 +1,44 @@
+{
+  "id": "file-summarizer",
+  "name": "File summarizer",
+  "description": "Read a file, run a reasoning chain over its contents, write the summary back to disk.",
+  "nodes": [
+    {
+      "id": "read",
+      "type": "mcp_tool",
+      "position": {"x": 80, "y": 80},
+      "data": {
+        "server_id": "filesystem",
+        "upstream_url": "http://filesystem:8081/mcp",
+        "tool_name": "read_file",
+        "arguments": {"path": "/data/input.md"}
+      }
+    },
+    {
+      "id": "summarize",
+      "type": "mcp_tool",
+      "position": {"x": 380, "y": 80},
+      "data": {
+        "server_id": "sequential-thinking",
+        "upstream_url": "http://sequential-thinking:8090/mcp",
+        "tool_name": "think",
+        "arguments": {"prompt": "Summarize the document into five bullets.", "max_steps": 6}
+      }
+    },
+    {
+      "id": "write",
+      "type": "mcp_tool",
+      "position": {"x": 680, "y": 80},
+      "data": {
+        "server_id": "filesystem",
+        "upstream_url": "http://filesystem:8081/mcp",
+        "tool_name": "write_file",
+        "arguments": {"path": "/data/summary.md"}
+      }
+    }
+  ],
+  "edges": [
+    {"id": "e1", "source": "read", "target": "summarize"},
+    {"id": "e2", "source": "summarize", "target": "write"}
+  ]
+}

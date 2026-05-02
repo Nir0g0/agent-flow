@@ -1,0 +1,44 @@
+{
+  "id": "web-research",
+  "name": "Web research",
+  "description": "Search the web for a query, fetch the top result, and store it in memory.",
+  "nodes": [
+    {
+      "id": "search",
+      "type": "mcp_tool",
+      "position": {"x": 80, "y": 80},
+      "data": {
+        "server_id": "brave-search",
+        "upstream_url": "http://brave-search:8085/mcp",
+        "tool_name": "web_search",
+        "arguments": {"query": "MCP protocol specification", "count": 3}
+      }
+    },
+    {
+      "id": "fetch",
+      "type": "mcp_tool",
+      "position": {"x": 380, "y": 80},
+      "data": {
+        "server_id": "fetch",
+        "upstream_url": "http://fetch:8082/mcp",
+        "tool_name": "fetch",
+        "arguments": {"max_length": 5000}
+      }
+    },
+    {
+      "id": "remember",
+      "type": "mcp_tool",
+      "position": {"x": 680, "y": 80},
+      "data": {
+        "server_id": "memory",
+        "upstream_url": "http://memory:8089/mcp",
+        "tool_name": "store",
+        "arguments": {"key": "research:mcp-spec"}
+      }
+    }
+  ],
+  "edges": [
+    {"id": "e1", "source": "search", "target": "fetch"},
+    {"id": "e2", "source": "fetch", "target": "remember"}
+  ]
+}
