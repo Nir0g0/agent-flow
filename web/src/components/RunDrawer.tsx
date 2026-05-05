@@ -25,7 +25,7 @@ export function RunDrawer({ events, running, error, onClose }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [events.length]);
 
   return (
